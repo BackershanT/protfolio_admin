@@ -33,6 +33,7 @@
   --color-border: var(--border);
   --color-ring: var(--ring);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --animate-progress-indeterminate: progress-indeterminate 1.4s ease-in-out infinite;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -65,6 +66,18 @@
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
     padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@keyframes progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(80%);
+  }
+  100% {
+    transform: translateX(220%);
   }
 }
 
