@@ -261,6 +261,14 @@ export function LoginForm({
             }
           }}
         />
+        <Button
+          variant="tertiary"
+          size="sm"
+          disabled={isSubmitting}
+          className="self-end"
+        >
+          Forgot password?
+        </Button>
       </div>
 
       <div className="flex flex-col gap-3 pt-1">
@@ -274,14 +282,7 @@ export function LoginForm({
           {isSubmitting ? "Signing in..." : "Sign in"}
         </Button>
 
-        <Button
-          variant="tertiary"
-          size="sm"
-          fullWidth
-          disabled={isSubmitting}
-        >
-          Forgot password?
-        </Button>
+
       </div>
     </form>
   );
