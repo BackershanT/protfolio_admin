@@ -28,5 +28,7 @@ Before creating new files or implementing new features in `protfolio_admin`:
    - [`security.md`](./security.md) — follow all secret handling, authentication/authorization, server-side validation, RSC serialization, and security header rules.
 2. **Keep the docs synchronized on every change:**
    - Whenever you create, rename, move, or delete files (or add new dependencies, routes, env vars, design tokens, or auth/security mechanisms), update the relevant sections and Change Log in `project-structure.md`, `design.md`, and `security.md` in the same task.
+3. **Only create explicitly requested files:**
+   - Do not create unrequested code files, helper modules, or placeholder files (such as `.gitkeep`); only create files that the user explicitly prompts you to create (besides keeping the living documentation files synchronized).
 
 <!-- END:project-documentation-rules -->
