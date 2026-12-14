@@ -8,12 +8,14 @@ export interface ButtonProps extends ComponentProps<"button"> {
   variant?: ButtonVariant;
   /** Size scale of the button. Defaults to `"md"`. */
   size?: ButtonSize;
+  /** Expands button to fill its container width (useful for mobile action stacks). */
+  fullWidth?: boolean;
   /** Disables interaction and renders a loading indicator when true. */
   isLoading?: boolean;
 }
 
 const BASE_CLASSES =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap touch-manipulation transition-colors duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
@@ -26,18 +28,19 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-xs",
-  md: "h-10 px-4 text-sm",
-  lg: "h-12 px-6 text-base",
+  sm: "h-9 px-3 text-xs sm:h-8",
+  md: "h-11 px-4 text-sm sm:h-10",
+  lg: "h-12 px-5 text-sm sm:px-6 sm:text-base",
 };
 
 /**
  * Reusable design-system button supporting primary, secondary, tertiary, and outlined
- * variants across small (`sm`), medium (`md`), and large (`lg`) sizes.
+ * variants across small (`sm`), medium (`md`), and large (`lg`) sizes with touch-adaptive targets.
  */
 export function Button({
   variant = "primary",
   size = "md",
+  fullWidth = false,
   isLoading = false,
   disabled,
   type = "button",
@@ -49,6 +52,7 @@ export function Button({
     BASE_CLASSES,
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
+    fullWidth ? "w-full" : undefined,
     className,
   ]
     .filter(Boolean)
