@@ -15,3 +15,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+<!-- BEGIN:project-documentation-rules -->
+
+## Project Documentation & File Creation Rules
+
+Before creating new files or implementing new features in `protfolio_admin`:
+
+1. **Read the living project docs first:**
+   - [`project-structure.md`](./project-structure.md) — follow the directory layout, file placement conventions, Next.js 16 notes, and `@/*` import alias rules.
+   - [`design.md`](./design.md) — follow the typography, Tailwind v4 CSS tokens, Server-First rendering, accessibility, and UI component conventions.
+   - [`security.md`](./security.md) — follow all secret handling, authentication/authorization, server-side validation, RSC serialization, and security header rules.
+2. **Keep the docs synchronized on every change:**
+   - Whenever you create, rename, move, or delete files (or add new dependencies, routes, env vars, design tokens, or auth/security mechanisms), update the relevant sections and Change Log in `project-structure.md`, `design.md`, and `security.md` in the same task.
+
+<!-- END:project-documentation-rules -->
