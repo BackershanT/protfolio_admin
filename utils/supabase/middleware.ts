@@ -45,8 +45,20 @@ export const createClient = async (request: NextRequest) => {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+  const protectedPrefixes = [
+    "/dashboard",
+    "/projects",
+    "/testimonials",
+    "/skills",
+    "/blog",
+    "/messages",
+    "/about",
+  ];
+  const isProtectedRoute = protectedPrefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
 
-  if (!user && pathname.startsWith("/dashboard")) {
+  if (!user && isProtectedRoute) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/";
     const redirectResponse = NextResponse.redirect(loginUrl);
