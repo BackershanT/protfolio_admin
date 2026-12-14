@@ -4,16 +4,21 @@ import type { Project } from "@/features/projects/domain/project";
 import { ProjectCard } from "@/features/projects/presentation/project-card";
 
 const SAMPLE_PROJECT: Project = {
-  id: "proj-1",
-  title: "Portfolio Dashboard",
+  name: "Portfolio Dashboard",
   description: "Full-stack Next.js portfolio admin interface.",
   imageUrl: "/login-showcase.jpg",
-  status: "published",
-  tags: ["Next.js", "TypeScript", "Supabase"],
-  liveUrl: "https://example.com",
-  repoUrl: "https://github.com/example/repo",
+  projectType: "Website",
+  companyName: "self",
+  technologies: ["Next.js", "TypeScript", "Supabase"],
+  previewUrl: "https://example.com",
+  githubUrl: "https://github.com/example/repo",
+  appStoreUrl: "",
+  playStoreUrl: "",
+  videosUrl: "",
+  readMe: "",
+  screenshots: [],
+  types: ["Website"],
   createdAt: "2026-12-15T00:00:00.000Z",
-  updatedAt: "2026-12-15T00:00:00.000Z",
 };
 
 afterEach(() => {
@@ -21,7 +26,7 @@ afterEach(() => {
 });
 
 describe("ProjectCard", () => {
-  it("renders project image, title, status, tags, and links", () => {
+  it("renders project image, name, project type, technologies, and links", () => {
     render(
       <ProjectCard
         project={SAMPLE_PROJECT}
@@ -33,7 +38,7 @@ describe("ProjectCard", () => {
     const img = screen.getByAltText("Portfolio Dashboard");
     expect(img.getAttribute("src")).toBe("/login-showcase.jpg");
     expect(screen.getByText("Portfolio Dashboard")).toBeDefined();
-    expect(screen.getByText("published")).toBeDefined();
+    expect(screen.getByText("Website")).toBeDefined();
     expect(screen.getByText("Next.js")).toBeDefined();
     expect(screen.getByRole("link", { name: /live preview/i })).toBeDefined();
   });
@@ -64,7 +69,7 @@ describe("ProjectCard", () => {
     expect(onEdit).toHaveBeenCalledWith(SAMPLE_PROJECT);
   });
 
-  it("requires confirmation before calling onDelete", () => {
+  it("requires confirmation before calling onDelete with project name", () => {
     const onDelete = vi.fn();
     render(
       <ProjectCard
@@ -78,6 +83,6 @@ describe("ProjectCard", () => {
     expect(onDelete).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: /confirm delete/i }));
-    expect(onDelete).toHaveBeenCalledWith("proj-1");
+    expect(onDelete).toHaveBeenCalledWith("Portfolio Dashboard");
   });
 });

@@ -18,28 +18,38 @@ import { ProjectsWorkspace } from "@/features/projects/presentation/projects-wor
 
 const INITIAL_PROJECTS: Project[] = [
   {
-    id: "1",
-    title: "AI Portfolio",
+    name: "AI Portfolio",
     description: "Interactive portfolio showcase",
     imageUrl: "/login-showcase.jpg",
-    status: "published",
-    tags: ["Next.js", "Tailwind"],
-    liveUrl: "",
-    repoUrl: "",
+    projectType: "Website",
+    companyName: "self",
+    technologies: ["Next.js", "Tailwind"],
+    previewUrl: "",
+    githubUrl: "",
+    appStoreUrl: "",
+    playStoreUrl: "",
+    videosUrl: "",
+    readMe: "",
+    screenshots: [],
+    types: ["Website"],
     createdAt: "2026-12-15T00:00:00.000Z",
-    updatedAt: "2026-12-15T00:00:00.000Z",
   },
   {
-    id: "2",
-    title: "CLI Toolkit",
+    name: "CLI Toolkit",
     description: "Developer workflow utilities",
     imageUrl: "",
-    status: "draft",
-    tags: ["TypeScript"],
-    liveUrl: "",
-    repoUrl: "",
+    projectType: "CLI",
+    companyName: "self",
+    technologies: ["TypeScript"],
+    previewUrl: "",
+    githubUrl: "",
+    appStoreUrl: "",
+    playStoreUrl: "",
+    videosUrl: "",
+    readMe: "",
+    screenshots: [],
+    types: ["CLI"],
     createdAt: "2026-12-14T00:00:00.000Z",
-    updatedAt: "2026-12-14T00:00:00.000Z",
   },
 ];
 
@@ -52,7 +62,7 @@ beforeEach(() => {
 });
 
 describe("ProjectsWorkspace", () => {
-  it("filters projects by search query and status", () => {
+  it("filters projects by search query and project type", () => {
     render(<ProjectsWorkspace initialProjects={INITIAL_PROJECTS} />);
 
     expect(screen.getByText("AI Portfolio")).toBeDefined();
@@ -68,8 +78,8 @@ describe("ProjectsWorkspace", () => {
     fireEvent.change(screen.getByLabelText("Search projects"), {
       target: { value: "" },
     });
-    fireEvent.change(screen.getByLabelText("Filter by status"), {
-      target: { value: "published" },
+    fireEvent.change(screen.getByLabelText("Filter by type"), {
+      target: { value: "Website" },
     });
 
     expect(screen.getByText("AI Portfolio")).toBeDefined();
@@ -80,16 +90,11 @@ describe("ProjectsWorkspace", () => {
     actionMocks.createProjectAction.mockResolvedValue({
       ok: true,
       project: {
-        id: "3",
-        title: "Design System",
+        ...INITIAL_PROJECTS[0],
+        name: "Design System",
         description: "Reusable UI library",
         imageUrl: "/cover.jpg",
-        status: "published",
-        tags: ["React"],
-        liveUrl: "",
-        repoUrl: "",
-        createdAt: "2026-12-15T01:00:00.000Z",
-        updatedAt: "2026-12-15T01:00:00.000Z",
+        technologies: ["React"],
       },
     });
 
@@ -97,7 +102,7 @@ describe("ProjectsWorkspace", () => {
 
     fireEvent.click(screen.getAllByRole("button", { name: /add project/i })[0]);
 
-    fireEvent.change(screen.getByLabelText(/project title/i), {
+    fireEvent.change(screen.getByLabelText(/project name/i), {
       target: { value: "Design System" },
     });
     fireEvent.change(screen.getByLabelText(/image url/i), {
@@ -116,7 +121,7 @@ describe("ProjectsWorkspace", () => {
       ok: true,
       project: {
         ...INITIAL_PROJECTS[0],
-        title: "AI Portfolio v2",
+        name: "AI Portfolio v2",
       },
     });
 
@@ -124,15 +129,15 @@ describe("ProjectsWorkspace", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /^edit$/i }));
 
-    const titleInput = screen.getByLabelText(/project title/i);
-    fireEvent.change(titleInput, { target: { value: "AI Portfolio v2" } });
+    const nameInput = screen.getByLabelText(/project name/i);
+    fireEvent.change(nameInput, { target: { value: "AI Portfolio v2" } });
     fireEvent.click(screen.getByRole("button", { name: /update project/i }));
 
     await waitFor(() => {
       expect(actionMocks.updateProjectAction).toHaveBeenCalledWith(
         expect.objectContaining({
-          id: "1",
-          title: "AI Portfolio v2",
+          originalName: "AI Portfolio",
+          name: "AI Portfolio v2",
         }),
       );
     });
@@ -148,7 +153,7 @@ describe("ProjectsWorkspace", () => {
     fireEvent.click(screen.getByRole("button", { name: /confirm delete/i }));
 
     await waitFor(() => {
-      expect(actionMocks.deleteProjectAction).toHaveBeenCalledWith("1");
+      expect(actionMocks.deleteProjectAction).toHaveBeenCalledWith("AI Portfolio");
     });
     expect(screen.queryByText("AI Portfolio")).toBeNull();
   });

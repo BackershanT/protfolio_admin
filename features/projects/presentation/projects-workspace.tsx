@@ -6,10 +6,7 @@ import {
   deleteProjectAction,
   updateProjectAction,
 } from "@/features/projects/application/project-actions";
-import type {
-  Project,
-  ProjectStatus,
-} from "@/features/projects/domain/project";
+import type { Project } from "@/features/projects/domain/project";
 import { ProjectCard } from "@/features/projects/presentation/project-card";
 import { Button } from "@/shared/components/ui/button";
 import { EmptyState } from "@/shared/components/ui/empty-state";
@@ -24,46 +21,52 @@ export interface ProjectsWorkspaceProps {
 }
 
 interface ProjectFormState {
-  title: string;
+  name: string;
   description: string;
   imageUrl: string;
-  status: ProjectStatus;
-  tagsText: string;
-  liveUrl: string;
-  repoUrl: string;
+  projectType: string;
+  companyName: string;
+  technologiesText: string;
+  previewUrl: string;
+  githubUrl: string;
+  readMe: string;
 }
 
 const EMPTY_FORM: ProjectFormState = {
-  title: "",
+  name: "",
   description: "",
   imageUrl: "",
-  status: "draft",
-  tagsText: "",
-  liveUrl: "",
-  repoUrl: "",
+  projectType: "Website",
+  companyName: "",
+  technologiesText: "",
+  previewUrl: "",
+  githubUrl: "",
+  readMe: "",
 };
 
 function toFormState(project: Project): ProjectFormState {
   return {
-    title: project.title,
+    name: project.name,
     description: project.description,
     imageUrl: project.imageUrl,
-    status: project.status,
-    tagsText: project.tags.join(", "),
-    liveUrl: project.liveUrl,
-    repoUrl: project.repoUrl,
+    projectType: project.projectType || "Website",
+    companyName: project.companyName,
+    technologiesText: project.technologies.join(", "),
+    previewUrl: project.previewUrl,
+    githubUrl: project.githubUrl,
+    readMe: project.readMe,
   };
 }
 
-function parseTags(tagsText: string): string[] {
-  return tagsText
+function parseTechnologies(text: string): string[] {
+  return text
     .split(",")
-    .map((tag) => tag.trim())
-    .filter((tag) => tag.length > 0);
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
 }
 
 /**
- * Interactive Projects management screen with search/status filtering,
+ * Interactive Projects management screen with search/type filtering,
  * Add/Edit modal, custom `ProjectCard` grid, and delete handling.
  */
 export function ProjectsWorkspace({
@@ -72,13 +75,13 @@ export function ProjectsWorkspace({
 }: ProjectsWorkspaceProps) {
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [form, setForm] = useState<ProjectFormState>(EMPTY_FORM);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deletingName, setDeletingName] = useState<string | null>(null);
   const [notice, setNotice] = useState<{
     id: number;
     variant: "success" | "error";
@@ -101,11 +104,19 @@ export function ProjectsWorkspace({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isSaving, modalOpen]);
 
+  const availableTypes = Array.from(
+    new Set(
+      projects
+        .map((project) => project.projectType.trim())
+        .filter((type) => type.length > 0),
+    ),
+  ).sort();
+
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredProjects = projects.filter((project) => {
-    const matchesStatus =
-      statusFilter === "all" || project.status === statusFilter;
-    if (!matchesStatus) {
+    const matchesType =
+      typeFilter === "all" || project.projectType === typeFilter;
+    if (!matchesType) {
       return false;
     }
 
@@ -114,9 +125,12 @@ export function ProjectsWorkspace({
     }
 
     return (
-      project.title.toLowerCase().includes(normalizedQuery) ||
+      project.name.toLowerCase().includes(normalizedQuery) ||
       project.description.toLowerCase().includes(normalizedQuery) ||
-      project.tags.some((tag) => tag.toLowerCase().includes(normalizedQuery))
+      project.companyName.toLowerCase().includes(normalizedQuery) ||
+      project.technologies.some((tech) =>
+        tech.toLowerCase().includes(normalizedQuery),
+      )
     );
   });
 
@@ -148,17 +162,19 @@ export function ProjectsWorkspace({
     setFormError(null);
 
     const payload = {
-      title: form.title,
+      name: form.name,
       description: form.description,
       imageUrl: form.imageUrl,
-      status: form.status,
-      tags: parseTags(form.tagsText),
-      liveUrl: form.liveUrl,
-      repoUrl: form.repoUrl,
+      projectType: form.projectType,
+      companyName: form.companyName,
+      technologies: parseTechnologies(form.technologiesText),
+      previewUrl: form.previewUrl,
+      githubUrl: form.githubUrl,
+      readMe: form.readMe,
     };
 
-    if (!payload.title.trim()) {
-      setFormError("Project title is required.");
+    if (!payload.name.trim()) {
+      setFormError("Project name is required.");
       return;
     }
 
@@ -167,7 +183,7 @@ export function ProjectsWorkspace({
       if (editingProject) {
         const result = await updateProjectAction({
           ...payload,
-          id: editingProject.id,
+          originalName: editingProject.name,
         });
 
         if (!result.ok || !result.project) {
@@ -177,7 +193,9 @@ export function ProjectsWorkspace({
 
         const updated = result.project;
         setProjects((prev) =>
-          prev.map((item) => (item.id === updated.id ? updated : item)),
+          prev.map((item) =>
+            item.name === editingProject.name ? updated : item,
+          ),
         );
         setModalOpen(false);
         setEditingProject(null);
@@ -185,7 +203,7 @@ export function ProjectsWorkspace({
           id: Date.now(),
           variant: "success",
           title: "Project updated",
-          description: `"${updated.title}" has been updated.`,
+          description: `"${updated.name}" has been updated.`,
         });
       } else {
         const result = await createProjectAction(payload);
@@ -202,7 +220,7 @@ export function ProjectsWorkspace({
           id: Date.now(),
           variant: "success",
           title: "Project added",
-          description: `"${created.title}" has been created.`,
+          description: `"${created.name}" has been created.`,
         });
       }
     } catch {
@@ -212,10 +230,10 @@ export function ProjectsWorkspace({
     }
   }
 
-  async function handleDelete(id: string) {
-    setDeletingId(id);
+  async function handleDelete(name: string) {
+    setDeletingName(name);
     try {
-      const result = await deleteProjectAction(id);
+      const result = await deleteProjectAction(name);
       if (!result.ok) {
         setNotice({
           id: Date.now(),
@@ -226,12 +244,12 @@ export function ProjectsWorkspace({
         return;
       }
 
-      setProjects((prev) => prev.filter((item) => item.id !== id));
+      setProjects((prev) => prev.filter((item) => item.name !== name));
       setNotice({
         id: Date.now(),
         variant: "success",
         title: "Project deleted",
-        description: "The project was removed from your portfolio.",
+        description: `"${name}" was removed from your portfolio.`,
       });
     } catch {
       setNotice({
@@ -241,12 +259,12 @@ export function ProjectsWorkspace({
         description: "Unable to delete project right now.",
       });
     } finally {
-      setDeletingId(null);
+      setDeletingName(null);
     }
   }
 
   const hasActiveFilters =
-    searchQuery.trim().length > 0 || statusFilter !== "all";
+    searchQuery.trim().length > 0 || typeFilter !== "all";
 
   return (
     <div className="flex flex-1 flex-col">
@@ -275,7 +293,7 @@ export function ProjectsWorkspace({
               </span>
             </div>
             <p className="text-sm text-muted-foreground">
-              Search, create, update, and manage your portfolio projects.
+              Search, add, edit, update, and delete your portfolio projects.
             </p>
           </div>
         </header>
@@ -283,25 +301,24 @@ export function ProjectsWorkspace({
         <SearchFilter
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
-          searchPlaceholder="Search projects by title, stack, or description..."
+          searchPlaceholder="Search projects by name, tech, or description..."
           searchLabel="Search projects"
           filters={[
             {
-              id: "project-status-filter",
-              label: "Filter by status",
-              value: statusFilter,
-              onChange: setStatusFilter,
+              id: "project-type-filter",
+              label: "Filter by type",
+              value: typeFilter,
+              onChange: setTypeFilter,
               options: [
-                { label: "All statuses", value: "all" },
-                { label: "Published", value: "published" },
-                { label: "Draft", value: "draft" },
+                { label: "All types", value: "all" },
+                ...availableTypes.map((type) => ({ label: type, value: type })),
               ],
             },
           ]}
           hasActiveFilters={hasActiveFilters}
           onReset={() => {
             setSearchQuery("");
-            setStatusFilter("all");
+            setTypeFilter("all");
           }}
           actions={
             <Button
@@ -326,14 +343,14 @@ export function ProjectsWorkspace({
             <EmptyState
               size="md"
               title="No matching projects"
-              description="Try adjusting your search query or clearing the status filter."
+              description="Try adjusting your search query or clearing the type filter."
               action={
                 <Button
                   variant="outlined"
                   size="md"
                   onClick={() => {
                     setSearchQuery("");
-                    setStatusFilter("all");
+                    setTypeFilter("all");
                   }}
                 >
                   Clear filters
@@ -359,11 +376,11 @@ export function ProjectsWorkspace({
           >
             {filteredProjects.map((project) => (
               <ProjectCard
-                key={project.id}
+                key={project.name}
                 project={project}
                 onEdit={openEditModal}
                 onDelete={handleDelete}
-                isDeleting={deletingId === project.id}
+                isDeleting={deletingName === project.name}
               />
             ))}
           </section>
@@ -425,14 +442,14 @@ export function ProjectsWorkspace({
               ) : null}
 
               <Input
-                label="Project title"
-                name="title"
+                label="Project name"
+                name="name"
                 required
                 placeholder="Portfolio Admin Dashboard"
-                value={form.title}
+                value={form.name}
                 disabled={isSaving}
                 onChange={(event) =>
-                  setForm((prev) => ({ ...prev, title: event.target.value }))
+                  setForm((prev) => ({ ...prev, name: event.target.value }))
                 }
               />
 
@@ -464,7 +481,7 @@ export function ProjectsWorkspace({
                 label="Image URL"
                 name="imageUrl"
                 type="url"
-                placeholder="https://example.com/project-cover.jpg"
+                placeholder="https://example.com/project-cover.png"
                 hint="Supports https:// URLs or local /images/... paths"
                 value={form.imageUrl}
                 disabled={isSaving}
@@ -474,77 +491,77 @@ export function ProjectsWorkspace({
               />
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="project-status"
-                    className="text-sm font-medium leading-none text-foreground"
-                  >
-                    Status
-                  </label>
-                  <select
-                    id="project-status"
-                    name="status"
-                    value={form.status}
-                    disabled={isSaving}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        status:
-                          event.target.value === "published"
-                            ? "published"
-                            : "draft",
-                      }))
-                    }
-                    className="h-11 w-full rounded-lg border border-border bg-surface-elevated px-3.5 text-base text-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:h-10 sm:text-sm"
-                  >
-                    <option value="draft">Draft</option>
-                    <option value="published">Published</option>
-                  </select>
-                </div>
-
                 <Input
-                  label="Tags"
-                  name="tags"
-                  placeholder="Next.js, TypeScript, Tailwind"
-                  hint="Comma-separated"
-                  value={form.tagsText}
+                  label="Project type"
+                  name="projectType"
+                  placeholder="Website"
+                  value={form.projectType}
                   disabled={isSaving}
                   onChange={(event) =>
                     setForm((prev) => ({
                       ...prev,
-                      tagsText: event.target.value,
+                      projectType: event.target.value,
+                    }))
+                  }
+                />
+
+                <Input
+                  label="Company"
+                  name="companyName"
+                  placeholder="self"
+                  value={form.companyName}
+                  disabled={isSaving}
+                  onChange={(event) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      companyName: event.target.value,
                     }))
                   }
                 />
               </div>
 
+              <Input
+                label="Technologies"
+                name="technologies"
+                placeholder="Next.js, TypeScript, Tailwind"
+                hint="Comma-separated"
+                value={form.technologiesText}
+                disabled={isSaving}
+                onChange={(event) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    technologiesText: event.target.value,
+                  }))
+                }
+              />
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input
-                  label="Live URL"
-                  name="liveUrl"
+                  label="Preview URL"
+                  name="previewUrl"
                   type="url"
                   placeholder="https://myproject.com"
-                  value={form.liveUrl}
+                  value={form.previewUrl}
                   disabled={isSaving}
                   onChange={(event) =>
                     setForm((prev) => ({
                       ...prev,
-                      liveUrl: event.target.value,
+                      previewUrl: event.target.value,
                     }))
                   }
                 />
 
                 <Input
-                  label="Repository URL"
-                  name="repoUrl"
+                  label="GitHub URL"
+                  name="githubUrl"
                   type="url"
                   placeholder="https://github.com/user/repo"
-                  value={form.repoUrl}
+                  value={form.githubUrl}
                   disabled={isSaving}
                   onChange={(event) =>
                     setForm((prev) => ({
                       ...prev,
-                      repoUrl: event.target.value,
+                      githubUrl: event.target.value,
                     }))
                   }
                 />

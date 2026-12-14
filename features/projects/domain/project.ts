@@ -1,35 +1,42 @@
-export type ProjectStatus = "draft" | "published";
-
 export interface Project {
-  id: string;
-  title: string;
+  name: string;
   description: string;
   imageUrl: string;
-  status: ProjectStatus;
-  tags: string[];
-  liveUrl: string;
-  repoUrl: string;
+  projectType: string;
+  companyName: string;
+  technologies: string[];
+  githubUrl: string;
+  previewUrl: string;
+  appStoreUrl: string;
+  playStoreUrl: string;
+  videosUrl: string;
+  readMe: string;
+  screenshots: string[];
+  types: string[];
   createdAt: string;
-  updatedAt: string;
 }
 
 export interface CreateProjectInput {
-  title: string;
+  name: string;
   description: string;
   imageUrl: string;
-  status: ProjectStatus;
-  tags: string[];
-  liveUrl?: string;
-  repoUrl?: string;
+  projectType: string;
+  companyName?: string;
+  technologies: string[];
+  githubUrl?: string;
+  previewUrl?: string;
+  appStoreUrl?: string;
+  playStoreUrl?: string;
+  videosUrl?: string;
+  readMe?: string;
 }
 
 export interface UpdateProjectInput extends CreateProjectInput {
-  id: string;
+  originalName: string;
 }
 
 export interface ProjectListResult {
   projects: Project[];
-  tableMissing?: boolean;
   error?: string;
 }
 

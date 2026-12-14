@@ -10,8 +10,8 @@ export interface ProjectCardProps {
   project: Project;
   /** Opens the edit/update flow for this project. */
   onEdit: (project: Project) => void;
-  /** Deletes this project by ID after inline confirmation. */
-  onDelete: (id: string) => Promise<void> | void;
+  /** Deletes this project by unique `name` after inline confirmation. */
+  onDelete: (name: string) => Promise<void> | void;
   /** Disables card actions while this project is being deleted. */
   isDeleting?: boolean;
 }
@@ -36,8 +36,8 @@ function ImagePlaceholderIcon() {
 }
 
 /**
- * Custom portfolio project card displaying project preview image, status badge,
- * description, tech tags, links, and Edit/Update + Delete controls.
+ * Custom portfolio project card displaying cover image, project type badge,
+ * title, description, technologies, links, and Edit/Update + Delete controls.
  */
 export function ProjectCard({
   project,
@@ -49,8 +49,11 @@ export function ProjectCard({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const showImage = Boolean(project.imageUrl) && !imageFailed;
-  const visibleTags = project.tags.slice(0, 4);
-  const extraTagCount = Math.max(0, project.tags.length - visibleTags.length);
+  const visibleTechnologies = project.technologies.slice(0, 4);
+  const extraTechCount = Math.max(
+    0,
+    project.technologies.length - visibleTechnologies.length,
+  );
 
   return (
     <Card
@@ -64,7 +67,7 @@ export function ProjectCard({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={project.imageUrl}
-            alt={project.title}
+            alt={project.name}
             loading="lazy"
             onError={() => setImageFailed(true)}
             className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
@@ -78,51 +81,54 @@ export function ProjectCard({
           </div>
         )}
 
-        <span
-          className={`absolute right-3 top-3 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize backdrop-blur-sm ${
-            project.status === "published"
-              ? "border-success/35 bg-surface-elevated/90 text-success"
-              : "border-border bg-surface-elevated/90 text-muted-foreground"
-          }`}
-        >
-          {project.status}
-        </span>
+        {project.projectType ? (
+          <span className="absolute right-3 top-3 inline-flex items-center rounded-full border border-border bg-surface-elevated/90 px-2.5 py-0.5 text-[11px] font-semibold text-foreground backdrop-blur-sm">
+            {project.projectType}
+          </span>
+        ) : null}
       </div>
 
       {/* Card Body */}
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
         <div className="space-y-2.5">
-          <h3 className="line-clamp-1 text-base font-semibold tracking-tight text-foreground sm:text-lg">
-            {project.title}
-          </h3>
+          <div className="space-y-0.5">
+            <h3 className="line-clamp-1 text-base font-semibold tracking-tight text-foreground sm:text-lg">
+              {project.name}
+            </h3>
+            {project.companyName ? (
+              <p className="text-xs font-medium text-muted-foreground">
+                {project.companyName}
+              </p>
+            ) : null}
+          </div>
 
           <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
             {project.description || "No description provided yet."}
           </p>
 
-          {visibleTags.length > 0 ? (
+          {visibleTechnologies.length > 0 ? (
             <div className="flex flex-wrap gap-1.5 pt-0.5">
-              {visibleTags.map((tag) => (
+              {visibleTechnologies.map((tech) => (
                 <span
-                  key={tag}
+                  key={tech}
                   className="rounded-md border border-border bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground"
                 >
-                  {tag}
+                  {tech}
                 </span>
               ))}
-              {extraTagCount > 0 ? (
+              {extraTechCount > 0 ? (
                 <span className="rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                  +{extraTagCount}
+                  +{extraTechCount}
                 </span>
               ) : null}
             </div>
           ) : null}
 
-          {project.liveUrl || project.repoUrl ? (
+          {project.previewUrl || project.githubUrl ? (
             <div className="flex items-center gap-3 pt-1 text-xs font-medium">
-              {project.liveUrl ? (
+              {project.previewUrl ? (
                 <a
-                  href={project.liveUrl}
+                  href={project.previewUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-foreground underline-offset-4 hover:underline"
@@ -130,14 +136,14 @@ export function ProjectCard({
                   Live preview
                 </a>
               ) : null}
-              {project.repoUrl ? (
+              {project.githubUrl ? (
                 <a
-                  href={project.repoUrl}
+                  href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 >
-                  Source code
+                  GitHub
                 </a>
               ) : null}
             </div>
@@ -160,7 +166,7 @@ export function ProjectCard({
                 variant="primary"
                 size="sm"
                 isLoading={isDeleting}
-                onClick={() => void onDelete(project.id)}
+                onClick={() => void onDelete(project.name)}
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/80"
               >
                 Confirm delete

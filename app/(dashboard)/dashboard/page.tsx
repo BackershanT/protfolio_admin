@@ -167,11 +167,11 @@ async function getDashboardCounts(
   ] = await Promise.all([
     safeTableCount(supabase, "projects"),
     safeTableCount(supabase, "testimonials"),
-    safeTableCount(supabase, "about"),
+    safeTableCount(supabase, "about_features"),
     safeTableCount(supabase, "blogs"),
     safeTableCount(supabase, "skills"),
-    safeTableCount(supabase, "messages"),
-    safeTableCount(supabase, "messages", { column: "is_read", value: false }),
+    safeTableCount(supabase, "contacts"),
+    safeTableCount(supabase, "contacts", { column: "is_read", value: false }),
   ]);
 
   return {

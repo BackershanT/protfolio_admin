@@ -5,7 +5,6 @@ import { cookies } from "next/headers";
 import type {
   CreateProjectInput,
   ProjectActionResult,
-  ProjectStatus,
   UpdateProjectInput,
 } from "@/features/projects/domain/project";
 import {
@@ -14,11 +13,6 @@ import {
   updateProjectInSupabase,
 } from "@/features/projects/infrastructure/supabase-project-repository";
 import { createClient } from "@/utils/supabase/server";
-
-const ALLOWED_STATUSES: ReadonlySet<ProjectStatus> = new Set([
-  "draft",
-  "published",
-]);
 
 function isSafeUrl(raw: string): boolean {
   if (!raw) {
@@ -38,67 +32,75 @@ function isSafeUrl(raw: string): boolean {
 function validateProjectPayload(
   input: CreateProjectInput,
 ): { valid: true; data: CreateProjectInput } | { valid: false; error: string } {
-  const title = input.title.trim();
+  const name = input.name.trim();
   const description = input.description.trim();
   const imageUrl = input.imageUrl.trim();
-  const liveUrl = (input.liveUrl ?? "").trim();
-  const repoUrl = (input.repoUrl ?? "").trim();
-  const status: ProjectStatus = ALLOWED_STATUSES.has(input.status)
-    ? input.status
-    : "draft";
-  const tags = Array.from(
+  const projectType = input.projectType.trim() || "Website";
+  const companyName = (input.companyName ?? "").trim();
+  const previewUrl = (input.previewUrl ?? "").trim();
+  const githubUrl = (input.githubUrl ?? "").trim();
+  const appStoreUrl = (input.appStoreUrl ?? "").trim();
+  const playStoreUrl = (input.playStoreUrl ?? "").trim();
+  const videosUrl = (input.videosUrl ?? "").trim();
+  const readMe = input.readMe ?? "";
+  const technologies = Array.from(
     new Set(
-      input.tags
-        .map((tag) => tag.trim())
-        .filter((tag) => tag.length > 0)
-        .slice(0, 10),
+      input.technologies
+        .map((tech) => tech.trim())
+        .filter((tech) => tech.length > 0)
+        .slice(0, 15),
     ),
   );
 
-  if (!title) {
-    return { valid: false, error: "Project title is required." };
+  if (!name) {
+    return { valid: false, error: "Project name is required." };
   }
-  if (title.length > 120) {
+  if (name.length > 120) {
     return {
       valid: false,
-      error: "Project title must be 120 characters or fewer.",
+      error: "Project name must be 120 characters or fewer.",
     };
   }
-  if (description.length > 1000) {
+  if (description.length > 2000) {
     return {
       valid: false,
-      error: "Description must be 1000 characters or fewer.",
+      error: "Description must be 2000 characters or fewer.",
     };
   }
-  if (!isSafeUrl(imageUrl)) {
-    return {
-      valid: false,
-      error: "Image URL must start with https://, http://, or /.",
-    };
-  }
-  if (!isSafeUrl(liveUrl)) {
-    return {
-      valid: false,
-      error: "Live URL must start with https://, http://, or /.",
-    };
-  }
-  if (!isSafeUrl(repoUrl)) {
-    return {
-      valid: false,
-      error: "Repository URL must start with https://, http://, or /.",
-    };
+
+  const urlChecks: Array<[string, string]> = [
+    ["Image URL", imageUrl],
+    ["Preview URL", previewUrl],
+    ["GitHub URL", githubUrl],
+    ["App Store URL", appStoreUrl],
+    ["Play Store URL", playStoreUrl],
+    ["Video URL", videosUrl],
+  ];
+
+  for (const [label, value] of urlChecks) {
+    if (!isSafeUrl(value)) {
+      return {
+        valid: false,
+        error: `${label} must start with https://, http://, or /.`,
+      };
+    }
   }
 
   return {
     valid: true,
     data: {
-      title,
+      name,
       description,
       imageUrl,
-      status,
-      tags,
-      liveUrl,
-      repoUrl,
+      projectType,
+      companyName,
+      technologies,
+      githubUrl,
+      previewUrl,
+      appStoreUrl,
+      playStoreUrl,
+      videosUrl,
+      readMe,
     },
   };
 }
@@ -148,9 +150,9 @@ export async function updateProjectAction(
     return { ok: false, error: "Authentication required." };
   }
 
-  const id = input.id.trim();
-  if (!id) {
-    return { ok: false, error: "Project ID is required." };
+  const originalName = input.originalName.trim();
+  if (!originalName) {
+    return { ok: false, error: "Original project name is required." };
   }
 
   const parsed = validateProjectPayload(input);
@@ -160,7 +162,7 @@ export async function updateProjectAction(
 
   const result = await updateProjectInSupabase(supabase, {
     ...parsed.data,
-    id,
+    originalName,
   });
   if (result.error || !result.project) {
     return { ok: false, error: result.error ?? "Failed to update project." };
@@ -172,19 +174,19 @@ export async function updateProjectAction(
 }
 
 export async function deleteProjectAction(
-  id: string,
+  name: string,
 ): Promise<{ ok: boolean; error?: string }> {
   const supabase = await requireAuthenticatedClient();
   if (!supabase) {
     return { ok: false, error: "Authentication required." };
   }
 
-  const trimmedId = id.trim();
-  if (!trimmedId) {
-    return { ok: false, error: "Project ID is required." };
+  const trimmedName = name.trim();
+  if (!trimmedName) {
+    return { ok: false, error: "Project name is required." };
   }
 
-  const result = await deleteProjectInSupabase(supabase, trimmedId);
+  const result = await deleteProjectInSupabase(supabase, trimmedName);
   if (!result.ok) {
     return result;
   }

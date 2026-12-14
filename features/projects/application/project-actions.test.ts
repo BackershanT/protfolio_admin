@@ -56,11 +56,11 @@ describe("project-actions", () => {
     mocks.getUser.mockResolvedValue({ data: { user: null } });
 
     const result = await createProjectAction({
-      title: "Test",
+      name: "Test",
       description: "",
       imageUrl: "",
-      status: "draft",
-      tags: [],
+      projectType: "Website",
+      technologies: [],
     });
 
     expect(result).toEqual({ ok: false, error: "Authentication required." });
@@ -69,11 +69,11 @@ describe("project-actions", () => {
 
   it("rejects unsafe javascript: image URLs on the server", async () => {
     const result = await createProjectAction({
-      title: "Test",
+      name: "Test",
       description: "",
       imageUrl: "javascript:alert(1)",
-      status: "draft",
-      tags: [],
+      projectType: "Website",
+      technologies: [],
     });
 
     expect(result).toEqual({
@@ -85,46 +85,51 @@ describe("project-actions", () => {
 
   it("creates, updates, and deletes projects and revalidates routes", async () => {
     const sampleProject = {
-      id: "p-1",
-      title: "New Project",
+      name: "New Project",
       description: "Desc",
       imageUrl: "https://example.com/img.png",
-      status: "published" as const,
-      tags: ["Next.js"],
-      liveUrl: "",
-      repoUrl: "",
+      projectType: "Website",
+      companyName: "self",
+      technologies: ["Next.js"],
+      previewUrl: "",
+      githubUrl: "",
+      appStoreUrl: "",
+      playStoreUrl: "",
+      videosUrl: "",
+      readMe: "",
+      screenshots: [],
+      types: ["Website"],
       createdAt: "2026-12-15T00:00:00.000Z",
-      updatedAt: "2026-12-15T00:00:00.000Z",
     };
 
     mocks.createProjectInSupabase.mockResolvedValue({ project: sampleProject });
     mocks.updateProjectInSupabase.mockResolvedValue({
-      project: { ...sampleProject, title: "Updated" },
+      project: { ...sampleProject, name: "Updated Project" },
     });
     mocks.deleteProjectInSupabase.mockResolvedValue({ ok: true });
 
     const created = await createProjectAction({
-      title: "  New Project  ",
+      name: "  New Project  ",
       description: "Desc",
       imageUrl: "https://example.com/img.png",
-      status: "published",
-      tags: ["Next.js", "Next.js"],
+      projectType: "Website",
+      technologies: ["Next.js", "Next.js"],
     });
     expect(created.ok).toBe(true);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/projects");
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/dashboard");
 
     const updated = await updateProjectAction({
-      id: "p-1",
-      title: "Updated",
+      originalName: "New Project",
+      name: "Updated Project",
       description: "Desc",
       imageUrl: "https://example.com/img.png",
-      status: "published",
-      tags: ["Next.js"],
+      projectType: "Website",
+      technologies: ["Next.js"],
     });
     expect(updated.ok).toBe(true);
 
-    const deleted = await deleteProjectAction("p-1");
+    const deleted = await deleteProjectAction("Updated Project");
     expect(deleted).toEqual({ ok: true });
   });
 });
