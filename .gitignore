@@ -39,3 +39,45 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# markdown files
+*.md
+
+# passwords, secrets, and security files
+passwords/
+secrets/
+*.password
+*.passwd
+.htpasswd
+*password*.txt
+*password*.json
+*password*.csv
+*password*.yml
+*password*.yaml
+*.secret
+*.secrets
+.secrets
+*secret*.txt
+*secret*.json
+*secret*.yml
+*secret*.yaml
+*.credentials
+*credential*.txt
+*credential*.json
+*credential*.yml
+*credential*.yaml
+service-account*.json
+*-service-account.json
+*.key
+*.crt
+*.cer
+*.der
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.gpg
+*.asc
+*.token
+id_rsa*
+id_ed25519*
