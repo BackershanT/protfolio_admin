@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { signInWithPasswordAction } from "@/features/auth/application/auth-actions";
 import { LoginForm } from "@/features/auth/presentation/login-form";
 
 export default function Home() {
@@ -32,7 +33,7 @@ export default function Home() {
               </p>
             </div>
 
-            <LoginForm />
+            <LoginForm onAuthenticate={signInWithPasswordAction} />
           </section>
         </main>
 
