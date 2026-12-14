@@ -49,7 +49,7 @@ export async function signInWithPasswordAction(
   }
 
   revalidatePath("/", "layout");
-  redirect("/dashboard");
+  redirect("/dashboard?login=success");
 }
 
 /**

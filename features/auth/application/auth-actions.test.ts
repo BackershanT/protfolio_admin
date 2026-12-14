@@ -99,10 +99,10 @@ describe("auth-actions", () => {
         email: "admin@portfolio.dev",
         password: "StrongPassword123!",
       }),
-    ).rejects.toThrow("NEXT_REDIRECT:/dashboard");
+    ).rejects.toThrow("NEXT_REDIRECT:/dashboard?login=success");
 
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
-    expect(mocks.redirect).toHaveBeenCalledWith("/dashboard");
+    expect(mocks.redirect).toHaveBeenCalledWith("/dashboard?login=success");
   });
 
   it("signs out and redirects to /", async () => {
