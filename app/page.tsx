@@ -7,17 +7,8 @@ export default function Home() {
       {/* Login Section: full width on mobile & tablet, 50% split half on desktop */}
       <div className="flex min-h-dvh flex-col justify-between px-4 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-10">
         <header className="mx-auto flex w-full max-w-md items-center justify-between lg:mx-0">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-xs font-semibold text-primary-foreground">
-              PA
-            </span>
-            <span className="text-sm font-semibold tracking-tight sm:text-base">
-              Portfolio Admin
-            </span>
-          </div>
-          <span className="rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-            Admin Portal
-          </span>
+
+
         </header>
 
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8 sm:py-12">
