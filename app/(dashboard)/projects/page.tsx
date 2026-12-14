@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { listProjectsFromSupabase } from "@/features/projects/infrastructure/supabase-project-repository";
@@ -7,6 +8,7 @@ import { LoadingSection } from "@/shared/components/ui/loader";
 import { createClient } from "@/utils/supabase/server";
 
 async function ProjectsContent() {
+  await io();
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
   const {

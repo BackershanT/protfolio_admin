@@ -1,10 +1,12 @@
 import { Suspense, type ReactNode } from "react";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { signOutAction } from "@/features/auth/application/auth-actions";
 import { Sidebar } from "@/shared/components/layout/sidebar";
 import { createClient } from "@/utils/supabase/server";
 
 async function SidebarUserEmail() {
+  await io();
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
   const {

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { StatCard } from "@/shared/components/ui/card";
@@ -185,6 +186,7 @@ async function getDashboardCounts(
 }
 
 async function DashboardWorkspace({ searchParams }: DashboardWorkspaceProps) {
+  await io();
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
   const {
