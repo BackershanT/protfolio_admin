@@ -374,9 +374,9 @@ export function ProjectsWorkspace({
             aria-label="Projects list"
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5"
           >
-            {filteredProjects.map((project) => (
+            {filteredProjects.map((project, index) => (
               <ProjectCard
-                key={project.name}
+                key={project.name || `project-${index}`}
                 project={project}
                 onEdit={openEditModal}
                 onDelete={handleDelete}
